@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FOOD UP LAYYAH - Complete Menu</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#fff7ed}
+header{background:#d92d20;color:#fff;padding:12px 15px;position:sticky;top:0;z-index:100;display:flex;justify-content:space-between;align-items:center}
+header h1{font-size:20px}
+.cart-btn{background:#fff;color:#d92d20;border:none;padding:10px 16px;border-radius:30px;font-weight:bold;cursor:pointer}
+.cart-count{background:#ffd700;padding:2px 7px;border-radius:50%;margin-left:5px}
+.hero{background:#111;color:#fff;text-align:center;padding:22px 15px}
+.hero h2{color:#ffd700}
+.section{max-width:1150px;margin:auto;padding:20px 15px}
+.section h2{font-size:22px;border-left:6px solid #d92d20;padding-left:10px;margin-bottom:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.card{background:#fff;border-radius:12px;padding:15px;box-shadow:0 2px 8px rgba(0,0,0,0.07)}
+.card h3{font-size:17px}
+.card p{font-size:13px;color:#666;margin:6px 0}
+.price{font-size:19px;font-weight:bold;color:#d92d20;margin:8px 0}
+label{font-size:13px;font-weight:bold;display:block;margin-top:8px}
+select{width:100%;padding:9px;border:1px solid #ddd;border-radius:8px;margin-top:4px;background:#f9f9f9}
+.qty{display:flex;gap:8px;align-items:center;margin-top:10px}
+.qty button{width:32px;height:32px;border-radius:50%;border:1px solid #ddd;background:#eee;font-size:18px;cursor:pointer}
+.btn{width:100%;padding:11px;border:none;border-radius:8px;font-weight:bold;cursor:pointer;margin-top:10px;font-size:15px}
+.btn-cart{background:#111;color:#fff}
+.btn-wa{background:#25D366;color:#fff}
+.deal{border:2px dashed #d92d20;background:#fffbe6}
+.cart-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:200}
+.cart-drawer{display:none;position:fixed;top:0;right:0;width:390px;max-width:95%;height:100%;background:#fff;z-index:201;padding:20px;overflow-y:auto}
+.cart-drawer.open,.cart-overlay.open{display:block}
+.cart-item{border-bottom:1px solid #eee;padding:12px 0;display:flex;justify-content:space-between;gap:10px}
+.remove{color:red;background:none;border:none;cursor:pointer}
+.total-box{background:#fff3cd;padding:15px;border-radius:10px;margin-top:15px;text-align:center}
+input{width:100%;padding:11px;border:1px solid #ddd;border-radius:8px;margin-top:8px}
+footer{background:#111;color:#fff;text-align:center;padding:20px}
+
+.menu-tools {
+    max-width: 1150px;
+    margin: 20px auto;
+    padding: 0 15px;
+}
+
+#menuSearch {
+    width: 100%;
+    padding: 15px;
+    border: 2px solid #ddd;
+    border-radius: 12px;
+    font-size: 16px;
+    outline: none;
+}
+
+#menuSearch:focus {
+    border-color: #d92d20;
+}
+
+.category-nav {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 15px;
+}
+
+.category-nav button {
+    background: white;
+    border: 1px solid #d92d20;
+    color: #d92d20;
+    padding: 10px 16px;
+    border-radius: 25px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.category-nav button:hover {
+    background: #d92d20;
+    color: white;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+.section {
+    scroll-margin-top: 90px;
+}
+
+</style>
+</head>
+<body>
+<header>
+  <div><h1>🍔 FOOD UP LAYYAH</h1><span id="userName" style="font-size:13px">Welcome Guest</span></div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <button onclick="goLogin()" id="loginBtn" style="background:#ffd700;border:none;padding:9px 14px;border-radius:20px;font-weight:bold;cursor:pointer">Login</button>
+    <button onclick="doLogout()" id="logoutBtn" style="display:none;background:#fff;color:red;border:none;padding:9px 14px;border-radius:20px;font-weight:bold;cursor:pointer">Logout</button>
+    <button class="cart-btn" onclick="openCart()">🛒 Cart <span class="cart-count" id="cartCount">0</span></button>
+  </div>
+</header>
+<div class="hero">
+  <h2>BIRTHDAY DEAL - Rs. 4800/- ONLY</h2>
+  <p>2 Large Pizza + 20 Hot Wings + 1 1.5 Ltr Drink + 1 Gift FREE</p>
+  <p style="font-size:13px;margin-top:6px">Order: 0304-8763901 | Birthday Booking: 0304-8763901</p>
+  <p id="netStatus" style="font-size:12px;margin-top:8px;color:#ffd700">Connecting...</p>
+</div>
+
+<div class="menu-tools">
+    <input
+        type="text"
+        id="menuSearch"
+        placeholder="🔍 Search food items..."
+        oninput="searchMenu(this.value)"
+    >
+
+    <div class="category-nav">
+        <button onclick="goCategory('deals')">🔥 Deals</button>
+        <button onclick="goCategory('pizza')">🍕 Pizza</button>
+        <button onclick="goCategory('burgers')">🍔 Burgers</button>
+         <button onclick="goCategory('wraps')">🌯 Wraps</button>
+        <button onclick="goCategory('sandwiches')">🥪 Sandwiches</button>
+        <button onclick="goCategory('snacks')">🍟 Snacks</button>
+        <button onclick="goCategory('fried')">🍗 Fried Chicken</button>
+        <button onclick="goCategory('pasta')">🍝 Pasta</button>
+        <button onclick="goCategory('drinks')">🥤 Drinks</button>
+    </div>
+</div>
+
+<div class="section"><h2>🔥 DEALS</h2><div class="grid" id="deals"><p>Loading...</p></div></div>
+<div class="section"><h2>🍕 PIZZA</h2><div class="grid" id="pizza"><p>Loading...</p></div></div>
+<div class="section"><h2>🍔 BURGERS</h2><div class="grid" id="burgers"><p>Loading...</p></div></div>
+<div class="section"><h2>🌯 Wraps</h2><div class="grid" id="wraps"><p>Loading...</p></div></div>
+<div class="section"><h2>🥪 SANDWICHES</h2><div class="grid" id="sandwiches"><p>Loading...</p></div></div>
+<div class="section"><h2>🍟 SNACKS / FRIES</h2><div class="grid" id="snacks"><p>Loading...</p></div></div>
+<div class="section"><h2>🍗 FRIED CHICKEN</h2><div class="grid" id="fried"><p>Loading...</p></div></div>
+<div class="section"><h2>🍝 PASTA</h2><div class="grid" id="pasta"><p>Loading...</p></div></div>
+<div class="section"><h2>🥤 DRINKS</h2><div class="grid" id="drinks"><p>Loading...</p></div></div>
+<div class="cart-overlay" id="overlay" onclick="closeCart()"></div>
+<div class="cart-drawer" id="cartDrawer">
+  <div style="display:flex;justify-content:space-between"><h2>🛒 Your Cart</h2><button onclick="closeCart()" style="border:none;background:#eee;padding:8px 12px;border-radius:50%;cursor:pointer">✖</button></div>
+  <div id="cartItems" style="margin-top:10px"></div>
+  <div id="cartEmpty" style="text-align:center;color:#888;margin-top:30px">Cart is empty.<br>Add something 😋</div>
+  <div id="checkoutBox" style="display:none">
+    <input type="text" id="custName" placeholder="Your Name*">
+    <input type="text" id="custAddress" placeholder=" Address *">
+    <input type="text" id="custPhone" placeholder="Mobile Number *">
+    <div class="total-box"><p>Total Items: <b id="totalItems">0</b></p><h3>Total: Rs. <span id="totalPrice">0</span>/-</h3></div>
+    <button class="btn btn-wa" onclick="checkoutWhatsApp()">✅ Order-Now</button>
+    <button class="btn" style="background:#eee" onclick="clearCart()">🗑️ Clear Cart </button>
+  </div>
+</div>
+<footer><h3>FOOD UP LAYYAH</h3><p>Order: 0304-8763901 | Birthday Booking: 0304-8763901</p><p>Fast Home Delivery in Layyah</p></footer>
+<script>
+function checkLogin(){
+  let phone = localStorage.getItem("foodup_loggedin");
+  let users = JSON.parse(localStorage.getItem("foodup_users") || "{}");
+  if(phone && users[phone]){ document.getElementById("userName").innerText = "Welcome, " + users[phone].name + " 👋"; document.getElementById("loginBtn").style.display = "none"; document.getElementById("logoutBtn").style.display = "block"; }
+  else { document.getElementById("userName").innerText = "Welcome Guest - Start Login and Order Now"; document.getElementById("loginBtn").style.display = "block"; document.getElementById("logoutBtn").style.display = "none"; }
+}
+function goLogin(){ window.location.href = "login.html"; }
+function doLogout(){ localStorage.removeItem("foodup_loggedin"); checkLogin(); alert("Logout ho gaya!"); }
+checkLogin();
+let cart = JSON.parse(localStorage.getItem('foodup_cart') || '[]');
+let ALL_ITEMS = [];
+let firebaseLoaded = false;
+const PIZZA_FLAVORS = ["Chicken Tikka","Chicken Fajita","Cheese Lover","BBQ Blast","Chicken Supreme","Malai Boti","Pepperoni","Veggie Special","Hot & Spicy"];
+
+function getFlavorsFor(item, key){
+  if(item.flavors){ let arr = item.flavors.split(",").map(s=>s.trim()).filter(Boolean); if(arr.length>0) return arr; }
+  if(key==="pizza" || key==="deals") return PIZZA_FLAVORS;
+  return ["Classic"];
+}
+
+function getCatId(category) {
+    const cat = String(category || "").toLowerCase();
+
+    if (cat.includes("deal")) return "deals";
+    if (cat.includes("pizza")) return "pizza";
+    if (cat.includes("burger")) return "burgers";
+      if (cat.includes("wrap")) return "wraps";
+    if (cat.includes("sandwich")) return "sandwiches";
+    if (cat.includes("snack") || cat.includes("fries")) return "snacks";
+    if (cat.includes("fried") || cat.includes("chicken")) return "fried";
+    if (cat.includes("pasta")) return "pasta";
+    if (cat.includes("drink")) return "drinks";
+
+    return "burgers";
+}
+
+
+function card(item, idx, prefix) {
+  const sizes = Array.isArray(item.sizes) ? item.sizes : [];
+
+  let flavors = getFlavorsFor(item, prefix)
+    .map(f => `<option value="${f}">${f}</option>`)
+    .join('');
+
+  let sizeHTML = "";
+
+  if (sizes.length > 0) {
+    sizeHTML = `
+      <label>Select Size</label>
+      <select id="${prefix}-size-${idx}"
+        onchange="changeSelectedSize('${prefix}',${idx})">
+        ${sizes.map((s, i) =>
+          `<option value="${i}">${s.name} - Rs. ${s.price}</option>`
+        ).join('')}
+      </select>
+    `;
+  }
+
+  let firstPrice = sizes.length > 0
+    ? Number(sizes[0].price)
+    : Number(item.price);
+
+  return `
+    <div class="card ${prefix==="deals"?'deal':''}">
+      ${item.image ? `
+        <img src="${item.image}" alt="${item.name}"
+          onerror="this.style.display='none'"
+          style="width:100%;height:180px;object-fit:cover;border-radius:8px;margin-bottom:12px;">
+      ` : ''}
+
+      <h3>${item.name}</h3>
+      <p>${item.desc || ''}</p>
+
+      ${sizeHTML}
+
+      <div class="price">
+        Rs. <span id="${prefix}-price-${idx}">${firstPrice}</span>/-
+      </div>
+
+      <label>Select Flavor</label>
+      <select id="${prefix}-flavor-${idx}">
+        ${flavors}
+      </select>
+
+      <div class="qty">
+        <button onclick="changeQty('${prefix}-qty-${idx}',-1)">-</button>
+        <span>Qty: <span id="${prefix}-qty-${idx}">1</span></span>
+        <button onclick="changeQty('${prefix}-qty-${idx}',1)">+</button>
+      </div>
+
+      <button class="btn btn-cart"
+        onclick="addToCartByIndex('${prefix}',${idx})">
+        🛒 Add to Cart
+      </button>
+
+      <button class="btn btn-wa"
+        onclick="buyNowByIndex('${prefix}',${idx})">
+        ⚡ Buy Now
+      </button>
+    </div>
+  `;
+}
+
+function changeSelectedSize(prefix, idx) {
+  const item = getList(prefix)[idx];
+  const select = document.getElementById(`${prefix}-size-${idx}`);
+
+  if (!item || !select || !item.sizes) return;
+
+  const selectedSize = item.sizes[Number(select.value)];
+
+  document.getElementById(`${prefix}-price-${idx}`).innerText =
+    selectedSize.price;
+}
+
+function renderAll(){
+  let groups = {deals:[],pizza:[],burgers:[],wraps:[],sandwiches:[],snacks:[],fried:[],pasta:[],drinks:[]};
+  ALL_ITEMS.forEach(item=>{ let id = getCatId(item.category); groups[id].push(item); });
+  for(let key in groups){
+    let list = groups[key];
+    let el = document.getElementById(key);
+    if(!el) continue;
+    if(list.length===0){ el.innerHTML="<p>Is category me kuch nahi hai.</p>"; continue; }
+    el.innerHTML = list.map((it,i)=> card(it, i, key)).join('');
+    window["_"+key] = list;
+  }
+}
+function getList(prefix){ return window["_"+prefix] || []; }
+
+function getSelectedDetails(prefix, idx) {
+  const item = getList(prefix)[idx];
+  if (!item) return null;
+
+  let size = "";
+  let price = Number(item.price);
+
+  if (Array.isArray(item.sizes) && item.sizes.length > 0) {
+    const select = document.getElementById(`${prefix}-size-${idx}`);
+    const selected = item.sizes[Number(select.value)];
+
+    if (selected) {
+      size = selected.name;
+      price = Number(selected.price);
+    }
+  }
+
+  const flavor = document.getElementById(`${prefix}-flavor-${idx}`).value;
+  const qty = Number(document.getElementById(`${prefix}-qty-${idx}`).innerText);
+
+  return { item, size, price, flavor, qty };
+}
+
+function addToCartByIndex(prefix, idx) {
+  const details = getSelectedDetails(prefix, idx);
+  if (!details) return;
+
+  const { item, size, price, flavor, qty } = details;
+
+  const key = `${item.name}-${size}-${flavor}`;
+  const found = cart.find(i => i.key === key);
+
+  if (found) {
+    found.qty += qty;
+  } else {
+    cart.push({
+      key,
+      name: item.name,
+      size,
+      flavor,
+      price,
+      qty
+    });
+  }
+
+  saveCart();
+  openCart();
+  alert(item.name + " Item is added to cart! 🛒");
+}
+
+
+function buyNowByIndex(prefix, idx) {
+  const details = getSelectedDetails(prefix, idx);
+  if (!details) return;
+
+  const { item, size, price, flavor, qty } = details;
+
+  let msg = `Assalam-o-Alaikum FOOD UP LAYYAH!
+Order: ${item.name}
+${size ? "Size: " + size : ""}
+Flavor: ${flavor}
+Quantity: ${qty}
+Price: Rs. ${price}
+Total: Rs. ${price * qty}
+
+Name:
+Address:`;
+
+  window.open(
+    `https://wa.me/923048763901?text=${encodeURIComponent(msg)}`,
+    "_blank"
+  );
+}
+
+function saveCart(){localStorage.setItem('foodup_cart',JSON.stringify(cart));updateCartUI();}
+
+function updateCartUI() {
+  let count = cart.reduce((a, b) => a + b.qty, 0);
+  document.getElementById('cartCount').innerText = count;
+
+  let box = document.getElementById('cartItems');
+
+  if (cart.length === 0) {
+    box.innerHTML = '';
+    document.getElementById('cartEmpty').style.display = 'block';
+    document.getElementById('checkoutBox').style.display = 'none';
+    return;
+  }
+
+  document.getElementById('cartEmpty').style.display = 'none';
+  document.getElementById('checkoutBox').style.display = 'block';
+
+  let total = 0;
+  let items = 0;
+
+  box.innerHTML = cart.map((it, i) => {
+    const lineTotal = Number(it.price) * Number(it.qty);
+    total += lineTotal;
+    items += Number(it.qty);
+
+    return `
+      <div class="cart-item">
+        <div>
+          <b>${it.name}</b><br>
+          <small>
+            ${it.size ? "Size: " + it.size + " | " : ""}
+            Flavor: ${it.flavor}<br>
+            Rs. ${it.price} x ${it.qty} = Rs. ${lineTotal}
+          </small><br>
+          <button onclick="changeCartQty(${i},-1)">-</button>
+          ${it.qty}
+          <button onclick="changeCartQty(${i},1)">+</button>
+        </div>
+        <button class="remove" onclick="removeItem(${i})">
+          Remove ❌
+        </button>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('totalPrice').innerText = total;
+  document.getElementById('totalItems').innerText = items;
+}
+
+function changeCartQty(i,d){cart[i].qty+=d;if(cart[i].qty<1)cart.splice(i,1);saveCart();}
+function removeItem(i){cart.splice(i,1);saveCart();}
+function clearCart(){cart=[];saveCart();}
+function openCart(){document.getElementById('cartDrawer').classList.add('open');document.getElementById('overlay').classList.add('open');updateCartUI();}
+function closeCart(){document.getElementById('cartDrawer').classList.remove('open');document.getElementById('overlay').classList.remove('open');}
+
+function checkoutWhatsApp() {
+  let name = document.getElementById('custName').value.trim();
+  let addr = document.getElementById('custAddress').value.trim();
+  let phone = document.getElementById('custPhone').value.trim();
+
+  if (!name || !addr || !phone) {
+    alert("Please Naam, Address aur Phone likho!");
+    return;
+  }
+
+  if (cart.length === 0) {
+    alert("Your cart is empty!");
+    return;
+  }
+
+  let total = cart.reduce((sum, it) =>
+    sum + Number(it.price) * Number(it.qty), 0
+  );
+
+  let lines = cart.map(it =>
+    `• ${it.name}
+${it.size ? "Size: " + it.size + "\n" : ""}Flavor: ${it.flavor}
+Qty: ${it.qty}
+Price: Rs. ${it.price}
+Subtotal: Rs. ${it.price * it.qty}`
+  ).join("\n\n");
+
+  let msg = `Assalam-o-Alaikum FOOD UP LAYYAH! 🍔
+
+NEW ORDER:
+
+${lines}
+
+Total: Rs. ${total}
+
+Name: ${name}
+Address: ${addr}
+Phone: ${phone}`;
+
+  window.open(
+    `https://wa.me/923048763901?text=${encodeURIComponent(msg)}`,
+    "_blank"
+  );
+}
+
+
+updateCartUI();
+
+
+
+async function loadFoodsFromMongoDB() {
+    const status = document.getElementById("netStatus");
+
+    try {
+        status.innerText = "Menu is Loading...";
+
+        const response = await fetch("/api/foods");
+
+        if (!response.ok) {
+            throw new Error("API Error: " + response.status);
+        }
+
+        const foods = await response.json();
+
+    if (!Array.isArray(foods)) {
+    throw new Error("Invalid food data");
+}
+
+ALL_ITEMS = foods.map(food => ({
+    _id: food._id,
+    name: food.name,
+    price: Number(food.price),
+    category: food.category || "Burgers",
+    desc: food.description || "",
+    flavors: Array.isArray(food.flavors)
+        ? food.flavors.join(",")
+        : (food.flavors || "Classic"),
+    image: food.image || "",
+    sizes: Array.isArray(food.sizes)
+        ? food.sizes.map(s => ({
+            name: s.name,
+            price: Number(s.price)
+        }))
+        : []
+}));
+
+renderAll();
+
+status.innerText = foods.length
+    ? "Menu successfully loaded!"
+    : "There are no food items in database.";
+return;
+
+      
+ALL_ITEMS = foods.map(food => ({
+    _id: food._id,
+    name: food.name,
+    price: Number(food.price),
+    category: food.category || "Burgers",
+    desc: food.description || "",
+    flavors: Array.isArray(food.flavors)
+        ? food.flavors.join(",")
+        : (food.flavors || "Classic"),
+    image: food.image || "",
+    sizes: Array.isArray(food.sizes)
+        ? food.sizes.map(s => ({
+            name: s.name,
+            price: Number(s.price)
+        }))
+        : []
+}));
+
+        renderAll();
+        status.innerText = "Menu successfully loaded!";
+
+    } catch (error) {
+        console.error("MongoDB Error:", error);
+        status.innerText = "Menu is not loaded from database.Backup menu is shown.";
+    }
+}
+
+loadFoodsFromMongoDB();
+
+function goCategory(category) {
+    const section = document.getElementById(category);
+
+    if (section) {
+        section.closest(".section").scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    }
+}
+
+function searchMenu(value) {
+    const search = value.toLowerCase().trim();
+    const sections = document.querySelectorAll(".section");
+
+    sections.forEach(section => {
+        const cards = section.querySelectorAll(".card");
+        let visibleCards = 0;
+
+        cards.forEach(card => {
+            const match = card.innerText.toLowerCase().includes(search);
+
+            card.style.display = match ? "" : "none";
+
+            if (match) visibleCards++;
+        });
+
+        section.style.display =
+            visibleCards > 0 || search === "" ? "" : "none";
+    });
+}
+
+</script>
+
+
+</body>
+</html>

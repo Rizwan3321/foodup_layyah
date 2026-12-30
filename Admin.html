@@ -1,0 +1,518 @@
+
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin - FOOD UP LAYYAH</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+.size-row{display:grid;grid-template-columns:1fr 1fr auto;gap:7px;margin-top:8px}
+.size-row input{min-width:0;width:100%;border:1px solid #ddd;padding:10px;border-radius:9px}
+.remove-size{background:#fee2e2;color:#dc2626;padding:8px 10px;border-radius:8px;font-weight:bold}
+</style>
+</head>
+<body class="bg-orange-50 pb-10">
+
+<div id="loginBox" class="bg-white p-6 rounded-2xl shadow max-w-sm mx-auto mt-16">
+  <h1 class="text-2xl font-bold text-center">FOOD UP</h1>
+  <p class="text-center text-sm text-gray-500">Admin Login</p>
+  <input id="ownerPass" type="password" placeholder="Owner Password" class="w-full border p-3 rounded-xl mt-4">
+  <button onclick="checkOwner()" class="w-full bg-black text-white p-3 rounded-xl mt-3 font-bold">Open Panel</button>
+  <p id="loginMsg" class="text-center text-red-500 text-sm mt-2"></p>
+</div>
+
+<div id="panel" class="hidden max-w-2xl mx-auto">
+  <div class="bg-orange-600 text-white p-4 sticky top-0 z-10 shadow">
+    <div class="flex justify-between items-center">
+      <div><h1 class="text-2xl font-bold">🍔 FOOD UP</h1><p class="text-xs opacity-80">Layyah - Fresh & Fast</p></div>
+      <button onclick="location.reload()" class="text-xs underline">Logout</button>
+    </div>
+  </div>
+
+  <div class="p-4">
+   
+
+    <button onclick="fixCategories()" class="w-full bg-blue-600 text-white p-3 rounded-xl font-bold shadow mt-2">🔧 Show Categories</button>
+    <p id="fixMsg" class="text-center text-sm mt-1 text-blue-600 font-bold"></p>
+
+    <button onclick="deleteDuplicates()" class="w-full bg-red-600 text-white p-3 rounded-xl font-bold shadow mt-2">🧹 Remove Duplicate</button>
+    <p id="dupMsg" class="text-center text-sm mt-1 text-red-600 font-bold"></p>
+
+    <!-- ADD ITEM -->
+    <div class="bg-white p-4 rounded-2xl shadow mt-4">
+      <h2 class="font-bold text-lg">➕ Add New Item</h2>
+
+      <label class="text-sm font-bold text-gray-600">Select Category:</label>
+      <select id="itemCategory" class="w-full border p-3 rounded-xl mt-1 bg-yellow-50 font-bold">
+        <option value="Deals">🎉 Deals</option>
+        <option value="Burgers" selected>🍔 Burgers</option>
+        <option value="Wraps">🌯 Wraps</option>
+        <option value="Sandwiches">🥪 Sandwiches</option>
+        <option value="Snacks">🍟 Snacks / Fries</option>
+        <option value="Fried Chicken">🍗 Fried Chicken / Wings</option>
+        <option value="Pasta">🍝 Pasta</option>
+        <option value="Pizza">🍕 Pizza</option>
+        <option value="Drinks">🥤 Drinks</option>
+      </select>
+
+      <input id="itemName" placeholder="Food Name" class="w-full border p-3 rounded-xl mt-2">
+
+      <div class="mt-3 p-3 bg-orange-50 rounded-xl">
+        <h3 class="font-bold">📏 Food Sizes & Prices</h3>
+        <p class="text-xs text-gray-600 mt-1">Agar item ke sizes hain to yahan add karein. Sirf wohi sizes customer ko nazar aayenge jo aap add karenge.</p>
+        <div id="addSizes"></div>
+        <button type="button" onclick="addSizeRow('addSizes')" class="mt-3 bg-orange-600 text-white px-4 py-2 rounded-lg text-sm font-bold">+ Add Size</button>
+      </div>
+
+      <label class="text-sm font-bold text-gray-600 mt-3">Single Price (sirf jab sizes nahi hain):</label>
+      <input id="itemPrice" type="number" min="0" placeholder="Example: 500" class="w-full border p-3 rounded-xl mt-1">
+
+      <input id="itemFlavors" placeholder="Flavors - Classic, Cheese, Spicy" class="w-full border p-3 rounded-xl mt-2 bg-blue-50">
+
+      <input id="itemImg" type="file" accept="image/*" class="w-full border p-3 rounded-xl mt-2">
+
+      <button onclick="addItem()" class="w-full bg-orange-600 text-white p-3 rounded-xl mt-3 font-bold">Add Item</button>
+      <p id="addMsg" class="text-center text-sm mt-2"></p>
+    </div>
+
+    <!-- FILTERS -->
+    <div class="flex gap-2 overflow-x-auto mt-5 pb-1">
+      <button onclick="setFilter('ALL')" class="filterBtn bg-black text-white px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap">ALL</button>
+      <button onclick="setFilter('Deals')" class="filterBtn bg-white px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap">Deals</button>
+      
+       <button onclick="setFilter('Burgers')" class="filterBtn bg-white px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap">Burgers</button>
+        
+      <button onclick="setFilter('Sandwiches')" class="filterBtn bg-white px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap">Sandwiches</button>
+      <button onclick="setFilter('Snacks')" class="filterBtn bg-white px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap">Snacks</button>
+      <button onclick="setFilter('Wraps')" class="filterBtn bg-white px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap">Wraps</button>
+      <button onclick="setFilter('Fried Chicken')" class="filterBtn bg-white px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap">Wings</button>
+      <button onclick="setFilter('Pasta')" class="filterBtn bg-white px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap">Pasta</button>
+      <button onclick="setFilter('Pizza')" class="filterBtn bg-white px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap">Pizza</button>
+      <button onclick="setFilter('Drinks')" class="filterBtn bg-white px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap">Drinks</button>
+    </div>
+
+    <h2 class="font-bold text-xl mt-3">📋 Menu - Total: <span id="totalCount">0</span></h2>
+    <div id="list" class="grid grid-cols-2 gap-3 mt-3">
+      <p class="col-span-2 text-center text-gray-500">Menu is Loading...</p>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div id="editBox" class="hidden fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-4 z-50 overflow-y-auto">
+  <div class="bg-white p-5 rounded-2xl w-full max-w-sm my-5">
+    <h2 class="font-bold text-lg">✏️ Edit Food Item</h2>
+
+    <img id="editPreview" class="w-full h-32 object-cover rounded-xl mt-3 bg-gray-100">
+
+    <label class="text-sm font-bold">Category:</label>
+    <select id="editCategory" class="w-full border p-3 rounded-xl mt-1 bg-yellow-50 font-bold">
+      <option value="Deals">Deals</option>
+      <option value="Burgers">Burgers</option>
+      <option value="Wraps">Wraps</option>
+      <option value="Sandwiches">Sandwiches</option>
+      <option value="Snacks">Snacks</option>
+      <option value="Fried Chicken">Fried Chicken</option>
+      <option value="Pasta">Pasta</option>
+      <option value="Pizza">Pizza</option>
+      <option value="Drinks">Drinks</option>
+    </select>
+
+    <input id="editName" placeholder="Food Name" class="w-full border p-3 rounded-xl mt-3">
+
+    <div class="mt-3 p-3 bg-orange-50 rounded-xl">
+      <h3 class="font-bold">📏 Sizes & Prices</h3>
+      <p class="text-xs text-gray-600 mt-1">Available sizes yahan add ya remove karein.</p>
+      <div id="editSizes"></div>
+      <button type="button" onclick="addSizeRow('editSizes')" class="mt-3 bg-orange-600 text-white px-4 py-2 rounded-lg text-sm font-bold">+ Add Size</button>
+    </div>
+
+    <label class="text-sm font-bold mt-3">Single Price (jab sizes nahi hain):</label>
+    <input id="editPrice" type="number" min="0" placeholder="Price" class="w-full border p-3 rounded-xl mt-1">
+
+    <input id="editFlavors" placeholder="Flavors" class="w-full border p-3 rounded-xl mt-2 bg-blue-50">
+
+    <input id="editImg" type="file" accept="image/*" onchange="previewEditImage(event)" class="w-full border p-3 rounded-xl mt-2">
+
+    <input type="hidden" id="editKey">
+
+    <button onclick="saveEdit()" class="w-full bg-green-600 text-white p-3 rounded-xl mt-3 font-bold">Save Changes ✅</button>
+    <button onclick="closeEdit()" class="w-full bg-gray-200 p-3 rounded-xl mt-2">Cancel</button>
+  </div>
+</div>
+
+<script>
+const OWNER_PASSWORD = "layyah123";
+let currentFilter = "ALL";
+let allItems = [];
+
+
+
+function checkOwner(){
+  if(document.getElementById("ownerPass").value===OWNER_PASSWORD){
+    document.getElementById("loginBox").classList.add("hidden");
+    document.getElementById("panel").classList.remove("hidden");
+    loadMenu();
+  }else{
+    document.getElementById("loginMsg").innerText="Galat Password!";
+  }
+}
+
+document.getElementById("ownerPass").addEventListener("keydown",e=>{
+  if(e.key==="Enter") checkOwner();
+});
+
+function escapeHTML(value){
+  return String(value??"").replace(/[&<>"']/g,char=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[char]);
+}
+
+function encodeValue(value){return encodeURIComponent(String(value??""));}
+
+async function apiRequest(url,options={}){
+  const response=await fetch(url,options);
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok) throw new Error(data.message||data.error||"Request failed");
+  return data;
+}
+
+/* SIZE ROWS */
+function addSizeRow(containerId,sizeName="",sizePrice=""){
+  const container=document.getElementById(containerId);
+  const row=document.createElement("div");
+  row.className="size-row";
+
+  const nameInput=document.createElement("input");
+  nameInput.type="text";
+  nameInput.placeholder="Size e.g. Medium";
+  nameInput.className="size-name";
+  nameInput.value=sizeName;
+
+  const priceInput=document.createElement("input");
+  priceInput.type="number";
+  priceInput.min="0";
+  priceInput.placeholder="Price Rs.";
+  priceInput.className="size-price";
+  priceInput.value=sizePrice;
+
+  const removeButton=document.createElement("button");
+  removeButton.type="button";
+  removeButton.className="remove-size";
+  removeButton.innerText="✕";
+  removeButton.onclick=()=>row.remove();
+
+  row.append(nameInput,priceInput,removeButton);
+  container.appendChild(row);
+}
+
+function renderSizeRows(containerId,sizes=[]){
+  const container=document.getElementById(containerId);
+  container.innerHTML="";
+  if(Array.isArray(sizes)&&sizes.length){
+    sizes.forEach(size=>addSizeRow(containerId,size.name,size.price));
+  }
+}
+
+function collectSizes(containerId){
+  const rows=document.querySelectorAll("#"+containerId+" .size-row");
+  const sizes=[];
+
+  rows.forEach(row=>{
+    const name=row.querySelector(".size-name").value.trim();
+    const priceValue=row.querySelector(".size-price").value.trim();
+
+    if(!name&&!priceValue) return;
+
+    if(!name||priceValue===""){
+      throw new Error("Har size ka naam aur price dono likhein.");
+    }
+
+    const price=Number(priceValue);
+    if(!Number.isFinite(price)||price<0){
+      throw new Error("Size ki price sahi enter karein.");
+    }
+
+    sizes.push({name,price});
+  });
+
+  return sizes;
+}
+
+async function loadMenu(){
+  try{
+    document.getElementById("list").innerHTML="<p class='col-span-2 text-center'>Menu is Loading...</p>";
+    allItems=await apiRequest("/api/foods");
+    renderList();
+  }catch(error){
+    document.getElementById("list").innerHTML=
+      `<p class="col-span-2 text-center text-red-600">${escapeHTML(error.message)}</p>`;
+  }
+}
+
+function setFilter(cat){
+  currentFilter=cat;
+  renderList();
+
+  document.querySelectorAll(".filterBtn").forEach(btn=>{
+    const active=btn.getAttribute("onclick").includes("'"+cat+"'");
+    btn.className=active
+      ?"filterBtn bg-black text-white px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap"
+      :"filterBtn bg-white px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap";
+  });
+}
+
+function renderList(){
+  const list=document.getElementById("list");
+  const filtered=currentFilter==="ALL"
+    ?allItems
+    :allItems.filter(item=>(item.category||"").trim().toLowerCase()===currentFilter.toLowerCase());
+
+  document.getElementById("totalCount").innerText=filtered.length;
+
+  if(!filtered.length){
+    list.innerHTML="<p class='col-span-2 text-center bg-white p-4 rounded-xl'>Is Category me kuch nahi hai.</p>";
+    return;
+  }
+
+  list.innerHTML=filtered.map(item=>{
+    const image=item.image||"https://via.placeholder.com/300x200?text=FOOD+UP";
+    const sizes=Array.isArray(item.sizes)?item.sizes:[];
+    const priceText=sizes.length
+      ?sizes.map(s=>`${escapeHTML(s.name)}: Rs. ${escapeHTML(s.price)}`).join("<br>")
+      :`Rs. ${escapeHTML(item.price)}`;
+
+    return `
+      <div class="bg-white rounded-2xl shadow overflow-hidden">
+        <img src="${escapeHTML(image)}"
+             onerror="this.src='https://via.placeholder.com/300x200?text=FOOD+UP'"
+             class="w-full h-32 object-cover">
+
+        <div class="p-3">
+          <span class="bg-orange-100 text-orange-700 text-[10px] px-2 py-0.5 rounded-full font-bold">
+            ${escapeHTML(item.category)}
+          </span>
+          <br>
+          <b class="text-sm">${escapeHTML(item.name)}</b>
+          <p class="text-xs text-gray-500 mt-1">Flavors: ${escapeHTML(item.flavors||"Classic")}</p>
+          <p class="text-orange-600 font-bold text-sm mt-2">${priceText}</p>
+
+          <div class="grid grid-cols-2 gap-1 mt-2">
+            <button onclick="openEdit('${encodeValue(item._id)}')"
+              class="bg-blue-500 text-white py-2 rounded-lg text-xs font-bold">Edit ✏️</button>
+            <button onclick="deleteItem('${encodeValue(item._id)}','${encodeValue(item.name)}')"
+              class="bg-red-500 text-white py-2 rounded-lg text-xs font-bold">Delete ❌</button>
+          </div>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+async function addItem(){
+  const category=document.getElementById("itemCategory").value;
+  const name=document.getElementById("itemName").value.trim();
+  const singlePrice=document.getElementById("itemPrice").value.trim();
+  const flavors=document.getElementById("itemFlavors").value.trim();
+  const imageFile=document.getElementById("itemImg").files[0];
+
+  try{
+    const sizes=collectSizes("addSizes");
+
+    if(!name){
+      alert("Food ka naam likhein.");
+      return;
+    }
+
+    if(!sizes.length&&(!singlePrice||Number(singlePrice)<=0)){
+      alert("Single price enter karein ya kam az kam aik size aur uski price add karein.");
+      return;
+    }
+
+    const price=sizes.length?sizes[0].price:Number(singlePrice);
+    const formData=new FormData();
+
+    formData.append("name",name);
+    formData.append("category",category);
+    formData.append("price",price);
+    formData.append("flavors",flavors||"Classic");
+    formData.append("sizes",JSON.stringify(sizes));
+
+    if(imageFile) formData.append("image",imageFile);
+
+    document.getElementById("addMsg").innerText="Adding...";
+
+    await apiRequest("/api/foods",{method:"POST",body:formData});
+
+    document.getElementById("itemName").value="";
+    document.getElementById("itemPrice").value="";
+    document.getElementById("itemFlavors").value="";
+    document.getElementById("itemImg").value="";
+    document.getElementById("addSizes").innerHTML="";
+
+    document.getElementById("addMsg").innerText="Item successfully added!";
+    await loadMenu();
+  }catch(error){
+    document.getElementById("addMsg").innerText=error.message;
+  }
+}
+
+function openEdit(key){
+  const id=decodeURIComponent(key);
+  const item=allItems.find(food=>String(food._id)===id);
+  if(!item){
+    alert("Item nahi mila. Menu reload karein.");
+    return;
+  }
+
+  document.getElementById("editKey").value=id;
+  document.getElementById("editName").value=item.name||"";
+  document.getElementById("editPrice").value=item.price||"";
+  document.getElementById("editCategory").value=item.category||"Burgers";
+  document.getElementById("editFlavors").value=item.flavors||"Classic";
+
+  document.getElementById("editPreview").src=
+    item.image||"https://via.placeholder.com/300x200?text=FOOD+UP";
+
+  document.getElementById("editImg").value="";
+  renderSizeRows("editSizes",item.sizes||[]);
+  document.getElementById("editBox").classList.remove("hidden");
+}
+
+function previewEditImage(event){
+  const file=event.target.files[0];
+  if(file) document.getElementById("editPreview").src=URL.createObjectURL(file);
+}
+
+function closeEdit(){
+  document.getElementById("editBox").classList.add("hidden");
+}
+
+async function saveEdit(){
+  const id=document.getElementById("editKey").value;
+  const name=document.getElementById("editName").value.trim();
+  const singlePrice=document.getElementById("editPrice").value.trim();
+  const category=document.getElementById("editCategory").value;
+  const flavors=document.getElementById("editFlavors").value.trim()||"Classic";
+  const imageFile=document.getElementById("editImg").files[0];
+
+  try{
+    const sizes=collectSizes("editSizes");
+
+    if(!name){
+      alert("Food ka naam likhein.");
+      return;
+    }
+
+    if(!sizes.length&&(!singlePrice||Number(singlePrice)<=0)){
+      alert("Single price enter karein ya kam az kam aik size aur uski price add karein.");
+      return;
+    }
+
+    const price=sizes.length?sizes[0].price:Number(singlePrice);
+    const formData=new FormData();
+
+    formData.append("name",name);
+    formData.append("price",price);
+    formData.append("category",category);
+    formData.append("flavors",flavors);
+    formData.append("sizes",JSON.stringify(sizes));
+
+    if(imageFile) formData.append("image",imageFile);
+
+    await apiRequest("/api/foods/"+id,{method:"PUT",body:formData});
+
+    closeEdit();
+    await loadMenu();
+    alert("Item update ho gaya!");
+  }catch(error){
+    alert(error.message);
+  }
+}
+
+async function deleteItem(key,name){
+  name=decodeURIComponent(name);
+  if(!confirm(name+" ko delete karna hai?")) return;
+
+  try{
+    await apiRequest("/api/foods/"+decodeURIComponent(key),{method:"DELETE"});
+    await loadMenu();
+  }catch(error){
+    alert(error.message);
+  }
+}
+
+function getCorrectCategory(name){
+  const n=name.toLowerCase();
+
+  if(n.includes("deal")||n.includes("plater")||n.includes("party")) return "Deals";
+  if(n.includes("pizza")) return "Pizza";
+  if(n.includes("burger")) return "Burgers";
+ if(n.includes("Wraps")||n.includes("Roll")) return "Roll";
+  if(n.includes("sandwich")) return "Sandwiches";
+  if(n.includes("pasta")||n.includes("lazania")||n.includes("faredo")||n.includes("flaming")) return "Pasta";
+  if(n.includes("drink")||n.includes("ltr")) return "Drinks";
+  if(n.includes("fries")||n.includes("sauce")||n.includes("mayo")) return "Snacks";
+  if(n.includes("wings")||n.includes("nugget")||n.includes("donut")||n.includes("chicken piece")||n.includes("poper")||n.includes("chicken bread")||n.includes("doner")) return "Fried Chicken";
+
+  return null;
+}
+
+async function fixCategories(){
+  if(!confirm("Saari categories theek kar dun?")) return;
+
+  let fixed=0;
+
+  try{
+    document.getElementById("fixMsg").innerText="Theek ho raha hai...";
+
+    for(const item of allItems){
+      const category=getCorrectCategory(item.name||"");
+
+      if(category&&category!==item.category){
+        await apiRequest("/api/foods/"+item._id,{
+          method:"PUT",
+          headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({category})
+        });
+        fixed++;
+      }
+    }
+
+    document.getElementById("fixMsg").innerText="Done! "+fixed+" items theek hue.";
+    await loadMenu();
+  }catch(error){
+    document.getElementById("fixMsg").innerText=error.message;
+  }
+}
+
+
+
+async function deleteDuplicates(){
+  if(!confirm("Duplicate items delete kar dun?")) return;
+
+  try{
+    document.getElementById("dupMsg").innerText="Cleaning...";
+    const seen=new Set();
+    let deleted=0;
+
+    for(const item of allItems){
+      const name=item.name.trim().toLowerCase();
+
+      if(seen.has(name)){
+        await apiRequest("/api/foods/"+item._id,{method:"DELETE"});
+        deleted++;
+      }else{
+        seen.add(name);
+      }
+    }
+
+    document.getElementById("dupMsg").innerText="Done! "+deleted+" duplicate items deleted.";
+    await loadMenu();
+  }catch(error){
+    document.getElementById("dupMsg").innerText=error.message;
+  }
+}
+</script>
+</body>
+</html>
